@@ -858,31 +858,6 @@ header::after{
     </div>
 
   </div>
-
-  <!-- MAX CONTRACTS CALCULATOR -->
-  <div class="form-card" style="margin-top:20px;">
-    <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:20px;">// Max Contracts Calculator — Tradovate Margins</div>
-
-    <div class="form-grid" style="max-width:600px;margin-bottom:20px;">
-      <div class="form-group">
-        <label class="form-label">// Account Balance ($)</label>
-        <input type="number" class="form-input" id="marginBalance" placeholder="e.g. 250" min="0" oninput="calcMaxContracts()" style="font-size:18px;padding:12px;">
-      </div>
-      <div class="form-group">
-        <label class="form-label">// Margin Type</label>
-        <div style="display:flex;gap:0;border:1px solid var(--border2);border-radius:2px;overflow:hidden;margin-top:2px;">
-          <div class="calc-mode active" id="mtype-intraday" onclick="setMarginType('intraday')" style="flex:1;padding:10px;text-align:center;cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:1px;transition:all .15s;">Intraday</div>
-          <div class="calc-mode" id="mtype-overnight" onclick="setMarginType('overnight')" style="flex:1;padding:10px;text-align:center;cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:1px;border-left:1px solid var(--border2);transition:all .15s;">Overnight</div>
-        </div>
-      </div>
-    </div>
-
-    <div id="maxContractResult" style="display:none;">
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;" id="maxContractGrid"></div>
-      <div style="font-size:9px;color:var(--text3);margin-top:12px;line-height:1.6;">* Tradovate margins are approximate and subject to change. Intraday margins are reduced day-trading rates; overnight margins reflect CME initial requirements. Always verify current rates with your broker before trading.</div>
-    </div>
-  </div>
-
 </div>
 
 
@@ -1541,72 +1516,6 @@ function calculate() {
 
 // Init calculator
 updateInstrInfo();
-
-// ── MAX CONTRACTS CALCULATOR ──────────────────────────────────────────────────
-// Tradovate margin requirements per contract (approximate, subject to change)
-const TRADOVATE_MARGINS = {
-  NQ:  { intraday: 400,   overnight: 16000, label: 'NQ — E-mini Nasdaq' },
-  MNQ: { intraday: 40,    overnight: 1600,  label: 'MNQ — Micro Nasdaq' },
-  ES:  { intraday: 500,   overnight: 12650, label: 'ES — E-mini S&P 500' },
-  MES: { intraday: 50,    overnight: 1265,  label: 'MES — Micro S&P 500' },
-  GC:  { intraday: 1000,  overnight: 14300, label: 'GC — Gold Futures' },
-  MGC: { intraday: 100,   overnight: 1430,  label: 'MGC — Micro Gold' },
-  CL:  { intraday: 500,   overnight: 11000, label: 'CL — Crude Oil' },
-  MCL: { intraday: 50,    overnight: 1100,  label: 'MCL — Micro Crude Oil' },
-};
-
-let marginType = 'intraday';
-
-function setMarginType(type) {
-  marginType = type;
-  document.querySelectorAll('#mtype-intraday,#mtype-overnight').forEach(el => el.classList.remove('active'));
-  document.getElementById('mtype-' + type).classList.add('active');
-  calcMaxContracts();
-}
-
-function calcMaxContracts() {
-  const balance = parseFloat(document.getElementById('marginBalance').value);
-  const resultDiv = document.getElementById('maxContractResult');
-  const grid = document.getElementById('maxContractGrid');
-  if (isNaN(balance) || balance <= 0) { resultDiv.style.display = 'none'; return; }
-  resultDiv.style.display = 'block';
-
-  const pairs = [
-    ['NQ', 'MNQ'],
-    ['ES', 'MES'],
-    ['GC', 'MGC'],
-    ['CL', 'MCL'],
-  ];
-
-  grid.innerHTML = pairs.map(([full, micro]) => {
-    const fm = TRADOVATE_MARGINS[full];
-    const mm = TRADOVATE_MARGINS[micro];
-    const fMargin = fm[marginType];
-    const mMargin = mm[marginType];
-    const fMax = Math.floor(balance / fMargin);
-    const mMax = Math.floor(balance / mMargin);
-    const isMNQ = micro === 'MNQ';
-    const microAccent = isMNQ ? 'var(--matrix)' : 'var(--matrix-dim)';
-
-    return `
-      <div style="background:var(--bg);border:1px solid var(--border2);border-radius:2px;overflow:hidden;">
-        <div style="font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);padding:8px 14px;border-bottom:1px solid var(--border);">${full} / ${micro}</div>
-        <div style="padding:10px 14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:10px;color:var(--text3);">${full}</span>
-            <span style="font-family:'Orbitron',monospace;font-size:20px;color:var(--matrix-dim);">${fMax}</span>
-          </div>
-          <div style="font-size:9px;color:var(--text3);margin-bottom:10px;">$${fMargin.toLocaleString()} margin/contract</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:10px;color:${microAccent};">${micro}</span>
-            <span style="font-family:'Orbitron',monospace;font-size:20px;color:${microAccent};">${mMax}</span>
-          </div>
-          <div style="font-size:9px;color:var(--text3);">$${mMargin.toLocaleString()} margin/contract</div>
-        </div>
-      </div>`;
-  }).join('');
-}
-
 // ── NEWS PANEL ────────────────────────────────────────────────────────────────
 // Hardcoded recurring USD high impact events
 // Edit WEEKLY_EVENTS to add/remove one-off events for a specific week
